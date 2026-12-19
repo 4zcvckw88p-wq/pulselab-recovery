@@ -2,129 +2,183 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b1020">
-<title>PulseLab / Recovery</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<title>PulseLab · Recovery</title>
 <style>
-:root{color-scheme:dark;--bg:#080d19;--panel:#111a2c;--panel2:#0d1525;--line:#26334b;--muted:#9aa9c1;--text:#eef4ff;--cyan:#67e8f9;--green:#8ce3b0;--amber:#f4c979}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#15233c 0,transparent 45%),var(--bg);color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1100px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{font-size:13px;letter-spacing:.18em;color:var(--cyan);font-weight:700}.subbrand{color:var(--muted);font-size:13px;margin-top:4px}.status{font-size:12px;color:var(--green);border:1px solid #285944;padding:6px 10px;border-radius:30px}
-h1{font-size:clamp(30px,6vw,48px);letter-spacing:-.04em;margin:0 0 8px}.intro{color:var(--muted);max-width:700px;margin:0 0 24px}.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--cyan);font-weight:700;margin-bottom:10px}
-.panel{background:linear-gradient(145deg,rgba(20,31,51,.96),rgba(12,20,35,.96));border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 40px #0002}
-.upload{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.pick{display:inline-flex;align-items:center;justify-content:center;background:var(--cyan);color:#07111d;font-weight:750;padding:12px 18px;border-radius:11px;cursor:pointer;border:0}.pick input{display:none}.hint{font-size:12px;color:var(--muted)}button.secondary{background:#1c2a40;border:1px solid #344764;color:var(--text);padding:10px 14px;border-radius:10px}
-progress{width:100%;height:8px;accent-color:var(--cyan);margin-top:12px}#statusText{font-size:13px;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:14px;min-height:112px}.metric .name{color:var(--muted);font-size:12px}.metric .value{font-size:28px;font-weight:750;margin:8px 0 2px;letter-spacing:-.03em}.metric .unit{font-size:12px;color:var(--muted)}
-h2{font-size:19px;margin:0 0 6px}.section-note{color:var(--muted);font-size:12px;margin-bottom:16px}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.chart{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:15px;min-width:0}.chart h3{font-size:14px;margin:0}.chart .unit{font-size:11px;color:var(--muted)}svg{width:100%;height:150px;display:block;margin-top:10px;overflow:visible}.axis{stroke:#33445f;stroke-width:1}.line{fill:none;stroke:var(--cyan);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.dot{fill:var(--cyan)}.labels{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
-.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{text-align:right;padding:10px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
-.note{color:var(--muted);font-size:12px}.warn{color:var(--amber)}.footer{color:#71819b;font-size:11px;margin-top:24px;line-height:1.7}
-@media(max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}.panel{padding:16px}main{padding:20px 13px 45px}.top{align-items:flex-start}}
+:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#24334b;--muted:#9aabc4;--text:#edf4ff;--cyan:#6ee7f9;--blue:#7da7ff;--green:#8ce6bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#152641 0,#080d18 55%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:24px 15px 50px}
+main{max-width:900px;margin:auto}.brand{font-size:12px;letter-spacing:3px;color:var(--cyan);font-weight:700}.heading{font-size:30px;font-weight:750;margin:8px 0 5px}.sub{color:var(--muted);line-height:1.6;margin:0 0 22px}
+.panel{background:rgba(17,26,43,.9);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:17px;margin:0 0 14px}.hint{font-size:13px;color:var(--muted);line-height:1.65}
+button,.filelabel{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:linear-gradient(120deg,#60d9ee,#7da7ff);color:#06101c;font-weight:750;padding:13px 17px;font-size:14px;cursor:pointer}
+input[type=file]{display:none}.secondary{background:#263650;color:#eaf3ff;margin-left:8px}
+.progress{height:8px;background:#26334a;border-radius:10px;overflow:hidden;margin:14px 0 7px}.bar{height:100%;width:0;background:linear-gradient(90deg,#60d9ee,#8ce6bd);transition:width .15s}
+.status{font-size:13px;color:var(--muted);min-height:20px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{background:#0b1423;border:1px solid #23334a;border-radius:14px;padding:14px;min-height:104px}
+.metric .name{color:var(--muted);font-size:12px}.metric .value{font-size:25px;font-weight:750;margin:9px 0 2px;font-variant-numeric:tabular-nums}.metric .unit{font-size:12px;color:var(--muted)}
+canvas{width:100%;height:210px;display:block}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #26334a}th{color:var(--muted);font-weight:600}
+.notice{border-left:3px solid var(--cyan);padding-left:12px;margin-top:12px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.heading{font-size:36px}}
 </style>
 </head>
-<body>
-<main>
-<header class="top"><div><div class="brand">PERSONAL HEALTH INTELLIGENCE</div><div class="subbrand">PulseLab / Recovery</div></div><div class="status" id="pill">● 等待导入数据</div></header>
-<div class="eyebrow">RECOVERY OVERVIEW</div>
-<h1>把个人趋势，变成可读的恢复信息。</h1>
-<p class="intro">导入 Apple Health 导出文件后，查看睡眠、Vitals、活动与训练趋势。数据在当前浏览器本地解析，不会主动上传。</p>
+<body><main>
+<div class="brand">PULSELAB / PERSONAL HEALTH ANALYTICS</div>
+<div class="heading">Recovery</div>
+<p class="sub">Apple Health 数据本地分析 · 个人趋势面板</p>
+
 <section class="panel">
-<div class="upload">
-<label class="pick">选择 export.xml<input id="file" type="file" accept=".xml,text/xml,application/xml"></label>
-<button class="secondary" id="cancel" disabled>取消导入</button>
-<span class="hint">选择解压后的 export.xml。建议使用最新版 Safari。</span>
-</div>
-<progress id="progress" max="100" value="0" hidden></progress><div id="statusText">隐私提示：健康导出文件可能包含敏感信息，请只在自己的设备上处理，不要上传到公开网站。</div>
+<h2>导入 Apple Health 数据</h2>
+<p class="hint">请选择解压后的 <b>export.xml</b>。文件只在当前设备的浏览器中读取和解析，不会上传到服务器。大文件可能需要较长时间，请保持 Safari 页面开启。</p>
+<label class="filelabel" for="xmlFile">选择 export.xml</label>
+<input id="xmlFile" type="file" accept=".xml,text/xml,application/xml">
+<button id="cancelBtn" class="secondary" disabled>取消导入</button>
+<div class="progress"><div id="bar" class="bar"></div></div>
+<div id="status" class="status">等待导入文件。</div>
+<div class="hint" id="fileInfo"></div>
 </section>
+
 <section class="panel">
-<div class="eyebrow">LATEST DAY</div><h2>最新日指标</h2><div class="section-note" id="coverage">尚未载入数据 · 指标按自然日聚合</div>
-<div class="grid" id="metrics">
-<div class="metric"><div class="name">HRV · SDNN</div><div class="value">—</div><div class="unit">ms · 等待数据</div></div>
-<div class="metric"><div class="name">静息心率</div><div class="value">—</div><div class="unit">bpm · 等待数据</div></div>
-<div class="metric"><div class="name">呼吸频率</div><div class="value">—</div><div class="unit">次/分 · 等待数据</div></div>
-<div class="metric"><div class="name">血氧饱和度</div><div class="value">—</div><div class="unit">% · 等待数据</div></div>
+<h2>最新日指标</h2>
+<div class="grid">
+<div class="metric"><div class="name">HRV · SDNN</div><div class="value" id="hrv">—</div><div class="unit">ms</div></div>
+<div class="metric"><div class="name">静息心率</div><div class="value" id="rhr">—</div><div class="unit">次/分钟</div></div>
+<div class="metric"><div class="name">呼吸频率</div><div class="value" id="resp">—</div><div class="unit">次/分钟</div></div>
+<div class="metric"><div class="name">血氧饱和度</div><div class="value" id="spo2">—</div><div class="unit">%</div></div>
+<div class="metric"><div class="name">睡眠时长</div><div class="value" id="sleep">—</div><div class="unit">小时（按睡眠记录区间汇总）</div></div>
+<div class="metric"><div class="name">步数</div><div class="value" id="steps">—</div><div class="unit">步</div></div>
+<div class="metric"><div class="name">活动能量</div><div class="value" id="energy">—</div><div class="unit">kcal</div></div>
+<div class="metric"><div class="name">有效记录日期</div><div class="value" id="days">—</div><div class="unit">天</div></div>
 </div>
+<p class="hint notice">指标展示的是 Apple Health 导出记录的汇总，不是 Apple 官方恢复评分。不同指标的采样频率和统计口径不同，不能仅凭单日数值判断健康状况。</p>
 </section>
-<section class="panel"><div class="eyebrow">PERSONAL TRENDS</div><h2>趋势分析</h2><div class="section-note">最多展示最近 14 个有记录的日期；每日中位数或均值，取决于指标。</div>
-<div class="charts" id="charts"></div></section>
-<section class="panel"><div class="eyebrow">SLEEP & ACTIVITY</div><h2>睡眠、活动与训练</h2><div class="section-note" id="sleepActivity">基于导出文件中可识别的记录。</div><div class="grid" id="extras">
-<div class="metric"><div class="name">最新日睡眠</div><div class="value">—</div><div class="unit">小时</div></div>
-<div class="metric"><div class="name">最新日步数</div><div class="value">—</div><div class="unit">步</div></div>
-<div class="metric"><div class="name">活动能量</div><div class="value">—</div><div class="unit">kcal</div></div>
-<div class="metric"><div class="name">识别记录</div><div class="value">—</div><div class="unit">条记录</div></div>
-</div></section>
-<section class="panel"><div class="eyebrow">DAILY RECORDS</div><h2>近期每日明细</h2><div class="section-note">原始记录聚合，不等同于医疗测量。</div><div class="tablewrap"><table><thead><tr><th>日期</th><th>HRV 中位数</th><th>静息心率</th><th>呼吸频率</th><th>血氧均值</th><th>睡眠 h</th><th>步数</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="note">导入数据后显示</td></tr></tbody></table></div></section>
-<div class="footer">分析原则：以个人近期记录为参照，区分原始记录与聚合结果。该工具不是 Apple 官方 Readiness / Vitals，不复制其专有算法，也不提供医疗诊断。设备、佩戴情况、记录缺失和数据来源都会影响结果。请结合主观感受与专业建议理解趋势。</div>
+
+<section class="panel"><h2>最近 14 个有记录日期 · HRV 趋势</h2><canvas id="chart" width="900" height="240"></canvas><div class="hint" id="chartNote">导入数据后显示趋势。</div></section>
+<section class="panel"><h2>近期每日明细</h2><div style="overflow-x:auto"><table><thead><tr><th>日期</th><th>HRV ms</th><th>静息心率</th><th>呼吸</th><th>血氧</th><th>步数</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="hint">尚未载入数据</td></tr></tbody></table></div></section>
+<p class="hint">隐私说明：本页面没有数据上传接口。导入的数据仅用于当前页面内存中的计算；关闭或刷新页面后需要重新导入。</p>
 </main>
 <script>
-(()=>{
-const $=id=>document.getElementById(id);
-let cancelled=false, reader=null;
-const TYPES={
-hrv:"HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
-rhr:"HKQuantityTypeIdentifierRestingHeartRate",
-resp:"HKQuantityTypeIdentifier respiratoryRate".replace(" ",""),
-o2:"HKQuantityTypeIdentifierOxygenSaturation",
-steps:"HKQuantityTypeIdentifierStepCount",
-energy:"HKQuantityTypeIdentifierActiveEnergyBurned",
-sleep:"HKCategoryTypeIdentifierSleepAnalysis"
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+let cancelled = false, busy = false;
+const stats = new Map();
+const aliases = {
+ hrv:"HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
+ rhr:"HKQuantityTypeIdentifierRestingHeartRate",
+ resp:"HKQuantityTypeIdentifierRespiratoryRate",
+ spo2:"HKQuantityTypeIdentifierOxygenSaturation",
+ steps:"HKQuantityTypeIdentifierStepCount",
+ energy:"HKQuantityTypeIdentifierActiveEnergyBurned"
 };
-const days=new Map();let recognized=0;
-const dayFor=s=>{const d=new Date(s);if(!Number.isFinite(d.getTime()))return null;return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const bucket=k=>{if(!days.has(k))days.set(k,{hrv:[],rhr:[],resp:[],o2:[],steps:0,energy:0,sleep:0,hasSleep:false});return days.get(k)};
-const median=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2};
-const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null};
-function attrs(tag){const o={};const re=/([A-Za-z_:][\w:.-]*)\s*=\s*"([^"]*)"/g;let m;while((m=re.exec(tag)))o[m[1]]=m[2].replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>');return o}
-function consume(tag){
- if(!/^<(Record|Workout)\b/.test(tag))return;
- const a=attrs(tag);if(tag.startsWith("<Record")){
-  const k=dayFor(a.startDate||a.endDate);if(!k)return;
-  const b=bucket(k),v=num(a.value),t=a.type;
-  if(t===TYPES.hrv&&v!==null){b.hrv.push(v);recognized++}
-  else if(t===TYPES.rhr&&v!==null){b.rhr.push(v);recognized++}
-  else if(t===TYPES.resp&&v!==null){b.resp.push(v);recognized++}
-  else if(t===TYPES.o2&&v!==null){b.o2.push(v*100);recognized++}
-  else if(t===TYPES.steps&&v!==null){b.steps+=v;recognized++}
-  else if(t===TYPES.energy&&v!==null){b.energy+=v;recognized++}
-  else if(t===TYPES.sleep){const start=Date.parse(a.startDate),end=Date.parse(a.endDate);if(Number.isFinite(start)&&Number.isFinite(end)&&end>start){const hours=(end-start)/3600000;const value=a.value||"";if(/Asleep|Core|Deep|REM|Unspecified/i.test(value)){b.sleep+=hours;b.hasSleep=true;recognized++}}}
+function dateKey(s){return (s||"").slice(0,10)}
+function num(v){const n=Number(v);return Number.isFinite(n)?n:null}
+function dayFor(key){if(!stats.has(key))stats.set(key,{hrv:[],rhr:[],resp:[],spo2:[],steps:0,energy:0,sleep:0,has:false});return stats.get(key)}
+function attr(tag,name){
+ const re=new RegExp("(?:^|\\s)"+name+"\\s*=\\s*([\"'])(.*?)\\1","i");
+ const m=tag.match(re);return m?m[2].replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'):null;
+}
+function parseTag(tag){
+ if(!/^<Record(?:\s|\/?>)/i.test(tag))return;
+ const type=attr(tag,"type"), value=num(attr(tag,"value")), start=attr(tag,"start"), end=attr(tag,"end");
+ if(!type || !start)return;
+ const key=dateKey(start); if(!/^\d{4}-\d\d-\d\d$/.test(key))return;
+ const d=dayFor(key); d.has=true;
+ if(type===aliases.hrv && value!==null)d.hrv.push(value);
+ else if(type===aliases.rhr && value!==null)d.rhr.push(value);
+ else if(type===aliases.resp && value!==null)d.resp.push(value);
+ else if(type===aliases.spo2 && value!==null)d.spo2.push(value*100);
+ else if(type===aliases.steps && value!==null)d.steps+=value;
+ else if(type===aliases.energy && value!==null)d.energy+=value;
+ else if(type==="HKCategoryTypeIdentifierSleepAnalysis" && end){
+   const v=attr(tag,"value")||"";
+   if(/Asleep|InBed/i.test(v)){
+     const a=Date.parse(start),b=Date.parse(end);
+     if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)d.sleep+=(b-a)/3600000;
+   }
  }
 }
-function fmt(v,d=1){return v===null||v===undefined?"—":Number(v).toFixed(d)}
-function metric(name,value,unit){return `<div class="metric"><div class="name">${name}</div><div class="value">${value}</div><div class="unit">${unit}</div></div>`}
-function chart(title,unit,arr,key,fn){const vals=arr.map(x=>fn(x[key]));const valid=vals.map((v,i)=>v===null?null:{v,i}).filter(Boolean);let path="",dots="";if(valid.length){const max=Math.max(...valid.map(x=>x.v)),min=Math.min(...valid.map(x=>x.v)),range=max-min||1;const pts=valid.map(x=>({x:12+x.i*276/Math.max(1,arr.length-1),y:116-(x.v-min)/range*92}));path=pts.map((p,i)=>(i?"L":"M")+p.x.toFixed(1)+" "+p.y.toFixed(1)).join(" ");dots=pts.map(p=>`<circle class="dot" cx="${p.x}" cy="${p.y}" r="3"/>`).join("")}
-return `<div class="chart"><h3>${title}</h3><div class="unit">${unit}</div><svg viewBox="0 0 300 132" role="img" aria-label="${title}趋势"><path class="axis" d="M8 116H292 M8 24H292"/><path class="line" d="${path}"/>${dots}</svg><div class="labels"><span>${arr[0]?.date||""}</span><span>${arr[arr.length-1]?.date||""}</span></div></div>`}
+function average(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
+function fmt(v,d=1){return v===null||!Number.isFinite(v)?"—":v.toFixed(d)}
 function render(){
- const arr=[...days.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([date,b])=>({date,hrv:median(b.hrv),rhr:median(b.rhr),resp:median(b.resp),o2:mean(b.o2),steps:b.steps,energy:b.energy,sleep:b.sleep,hasSleep:b.hasSleep})).slice(-14);
- if(!arr.length){$("statusText").textContent="文件已读取，但没有识别到支持的 Apple Health 记录。请确认选择的是解压后的 export.xml。";return}
- const last=arr[arr.length-1],n=arr.length;
- $("pill").textContent="● 已载入 "+recognized.toLocaleString()+" 条指标记录";
- $("coverage").textContent=`最新数据日期：${last.date} · 展示 ${n} 个有记录日期 · 识别 ${recognized.toLocaleString()} 条目标记录`;
- $("metrics").innerHTML=metric("HRV · SDNN",fmt(last.hrv),"ms · 每日中位数")+metric("静息心率",fmt(last.rhr),"bpm · 每日中位数")+metric("呼吸频率",fmt(last.resp),"次/分 · 每日中位数")+metric("血氧饱和度",fmt(last.o2)," % · 每日均值");
- $("charts").innerHTML=chart("HRV · SDNN","每日中位数（ms）",arr,"hrv",v=>v)+chart("静息心率","每日中位数（bpm）",arr,"rhr",v=>v)+chart("睡眠时长","识别到的睡眠区间（小时）",arr,"sleep",v=>v)+chart("呼吸频率","每日中位数（次/分）",arr,"resp",v=>v);
- $("extras").innerHTML=metric("最新日睡眠",last.hasSleep?fmt(last.sleep):"—","小时 · 按睡眠区间结束日期归属")+metric("最新日步数",fmt(last.steps,0),"步")+metric("活动能量",fmt(last.energy,0),"kcal")+metric("识别记录",recognized.toLocaleString(),"条目标记录");
- $("sleepActivity").textContent="睡眠区间按结束日期归属，跨午夜区间不会拆分到两个日期；活动能量与步数为当日记录求和。";
- $("rows").innerHTML=[...arr].reverse().map(x=>`<tr><td>${x.date}</td><td>${fmt(x.hrv)}</td><td>${fmt(x.rhr)}</td><td>${fmt(x.resp)}</td><td>${fmt(x.o2)}</td><td>${x.hasSleep?fmt(x.sleep):"—"}</td><td>${fmt(x.steps,0)}</td></tr>`).join("");
- $("statusText").textContent="解析完成。文件内容只在当前浏览器内处理；请勿关闭页面前误以为数据已保存。";
+ const keys=[...stats.keys()].sort();
+ if(!keys.length){$("status").textContent="文件已读取，但没有识别到支持的 Apple Health 记录。";return}
+ const last=stats.get(keys[keys.length-1]);
+ $("hrv").textContent=fmt(average(last.hrv));$("rhr").textContent=fmt(average(last.rhr),0);
+ $("resp").textContent=fmt(average(last.resp));$("spo2").textContent=fmt(average(last.spo2));
+ $("sleep").textContent=fmt(last.sleep);$("steps").textContent=Math.round(last.steps).toLocaleString("en-US");
+ $("energy").textContent=fmt(last.energy,0);$("days").textContent=String(keys.length);
+ const recent=keys.slice(-14), vals=recent.map(k=>average(stats.get(k).hrv));
+ drawChart(recent,vals);
+ $("chartNote").textContent="按日期汇总当日 HRV SDNN 记录的算术平均值；无记录日期不补值。";
+ $("rows").innerHTML=keys.slice(-14).reverse().map(k=>{
+  const d=stats.get(k);return `<tr><td>${k}</td><td>${fmt(average(d.hrv))}</td><td>${fmt(average(d.rhr),0)}</td><td>${fmt(average(d.resp))}</td><td>${fmt(average(d.spo2))}</td><td>${Math.round(d.steps).toLocaleString("en-US")}</td></tr>`;
+ }).join("");
 }
-$("file").addEventListener("change",async e=>{
- const file=e.target.files?.[0];if(!file)return;
- cancelled=false;days.clear();recognized=0;$("cancel").disabled=false;$("progress").hidden=false;$("progress").value=0;$("pill").textContent="● 正在解析";
- $("statusText").textContent=`准备读取 ${file.name}（${(file.size/1024/1024).toFixed(1)} MB）。使用流式读取，不调用 file.text()。`;
+function drawChart(labels,values){
+ const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height;
+ ctx.clearRect(0,0,w,h);ctx.strokeStyle="#263750";ctx.fillStyle="#9aabc4";ctx.font="18px sans-serif";
+ for(let i=0;i<4;i++){let y=24+i*58;ctx.beginPath();ctx.moveTo(45,y);ctx.lineTo(w-15,y);ctx.stroke()}
+ const valid=values.filter(v=>v!==null);if(!valid.length){ctx.fillText("暂无 HRV 记录",45,120);return}
+ let min=Math.min(...valid),max=Math.max(...valid);if(min===max){min-=5;max+=5}
+ const x=i=>55+(w-90)*(labels.length===1?.5:i/(labels.length-1));
+ const y=v=>210-(v-min)/(max-min)*170;
+ ctx.strokeStyle="#6ee7f9";ctx.lineWidth=4;ctx.beginPath();let started=false;
+ values.forEach((v,i)=>{if(v===null){started=false;return}if(!started){ctx.moveTo(x(i),y(v));started=true}else ctx.lineTo(x(i),y(v))});ctx.stroke();
+ values.forEach((v,i)=>{if(v===null)return;ctx.fillStyle="#6ee7f9";ctx.beginPath();ctx.arc(x(i),y(v),5,0,Math.PI*2);ctx.fill()});
+ ctx.fillStyle="#9aabc4";ctx.font="14px sans-serif";
+ labels.forEach((s,i)=>{if(i%Math.ceil(labels.length/7)===0||i===labels.length-1)ctx.fillText(s.slice(5),x(i)-17,235)});
+}
+function nextTag(buffer){
+ // Locate a complete XML tag, respecting quoted '>' characters and comments/CDATA.
+ let start=buffer.indexOf("<");if(start<0)return null;
+ if(start>0)return {tag:null,consumed:start};
+ if(buffer.startsWith("<!--")){let e=buffer.indexOf("-->");return e<0?null:{tag:null,consumed:e+3}}
+ if(buffer.startsWith("<![CDATA[")){let e=buffer.indexOf("]]>");return e<0?null:{tag:null,consumed:e+3}}
+ let quote=null;
+ for(let i=1;i<buffer.length;i++){
+  const ch=buffer[i];
+  if(quote){if(ch===quote)quote=null}
+  else if(ch==='"'||ch==="'")quote=ch;
+  else if(ch===">")return {tag:buffer.slice(0,i+1),consumed:i+1};
+ }
+ return null;
+}
+async function importFile(file){
+ if(busy)return;busy=true;cancelled=false;$("cancelBtn").disabled=false;
+ stats.clear();$("fileInfo").textContent=`文件：${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
+ $("status").textContent="正在读取并解析 XML…";$("bar").style.width="0%";
  try{
-  if(!file.stream)throw new Error("当前浏览器不支持文件流读取，请更新 Safari。");
-  reader=file.stream().getReader();const decoder=new TextDecoder();let carry="",loaded=0,lastUi=0;
+  if(!file.stream || !window.TextDecoder)throw new Error("当前 Safari 不支持流式文件读取，请更新 Safari 后重试。");
+  const reader=file.stream().getReader(),decoder=new TextDecoder("utf-8");
+  let buffer="",loaded=0,lastPaint=0,records=0;
   while(true){
-   const {done,value}=await reader.read();if(done)break;if(cancelled)throw new Error("已取消导入。");
-   loaded+=value.byteLength;carry+=decoder.decode(value,{stream:true});
-   let end;while((end=carry.indexOf(">"))!==-1){const tag=carry.slice(0,end+1);carry=carry.slice(end+1);if(tag.startsWith("<Record ")||tag.startsWith("<Workout "))consume(tag)}
-   const now=Date.now();if(now-lastUi>250){$("progress").value=Math.min(99,loaded/file.size*100);$("statusText").textContent=`正在流式解析：${(loaded/1024/1024).toFixed(1)} / ${(file.size/1024/1024).toFixed(1)} MB · 已识别 ${recognized.toLocaleString()} 条目标记录`;lastUi=now;await new Promise(r=>setTimeout(r,0))}
+   if(cancelled){await reader.cancel();$("status").textContent="已取消导入。";return}
+   const {value,done}=await reader.read();
+   if(done)break;
+   loaded+=value.byteLength;buffer+=decoder.decode(value,{stream:true});
+   let item;
+   while((item=nextTag(buffer))){
+    if(item.tag) {parseTag(item.tag);if(item.tag.startsWith("<Record"))records++}
+    buffer=buffer.slice(item.consumed);
+   }
+   // Retain only an unfinished tag; discard ordinary text between tags.
+   if(buffer.length>1024*1024 && !buffer.includes("<"))buffer="";
+   const now=Date.now();
+   if(now-lastPaint>180){$("bar").style.width=Math.min(99,loaded/file.size*100)+"%";$("status").textContent=`已读取 ${(loaded/1024/1024).toFixed(1)} / ${(file.size/1024/1024).toFixed(1)} MB · 已扫描 ${records.toLocaleString("en-US")} 条记录`;lastPaint=now;await new Promise(r=>setTimeout(r,0))}
   }
-  carry+=decoder.decode();let end;while((end=carry.indexOf(">"))!==-1){const tag=carry.slice(0,end+1);carry=carry.slice(end+1);if(tag.startsWith("<Record ")||tag.startsWith("<Workout "))consume(tag)}
-  if(cancelled)throw new Error("已取消导入。");
-  $("progress").value=100;render();
- }catch(err){$("pill").textContent="● 导入未完成";$("statusText").textContent=err?.message||"读取失败";}finally{reader=null;$("cancel").disabled=true}
-});
-$("cancel").addEventListener("click",()=>{cancelled=true;reader?.cancel().catch(()=>{});$("statusText").textContent="正在取消导入…"});
+  buffer+=decoder.decode();
+  let item;while((item=nextTag(buffer))){if(item.tag){parseTag(item.tag);if(item.tag.startsWith("<Record"))records++}buffer=buffer.slice(item.consumed)}
+  $("bar").style.width="100%";render();
+  if(stats.size)$("status").textContent=`解析完成：扫描 ${records.toLocaleString("en-US")} 条 Record，识别 ${stats.size} 个有支持记录的日期。`;
+  else $("status").textContent=`文件已读取（${(loaded/1024/1024).toFixed(1)} MB），但未识别到支持的记录。请把页面显示的结果告诉我，不要上传 XML。`;
+ }catch(e){$("status").textContent="导入失败："+(e&&e.message?e.message:String(e))}
+ finally{busy=false;$("cancelBtn").disabled=true}
+}
+$("xmlFile").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f)});
+$("cancelBtn").addEventListener("click",()=>{cancelled=true;$("status").textContent="正在停止读取…"});
 })();
 </script>
 </body></html>
