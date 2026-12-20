@@ -115,7 +115,7 @@ function showDiagnostics(records,loaded){
   `文件读取量：${(loaded/1024/1024).toFixed(1)} MB`,
   `扫描到的 Record 标签：${diag.recordTags}`,
   `含 type 属性：${diag.recordWithType}`,
-  `含 start 属性：${diag.recordWithStart}`,
+  `含 startDate 属性：${diag.recordWithStart}`,
   `日期格式有效：${diag.validDates}`,
   `匹配到支持指标的记录：${diag.recognizedRecords}`,
   `解析后有记录的日期：${stats.size}`,
@@ -123,7 +123,7 @@ function showDiagnostics(records,loaded){
   "",
   "出现次数最多的记录类型（最多 18 种）：",
   ...(top.length?top.map(([t,n])=>`${n} × ${t}`):["（没有读取到带 type 属性的 Record）"])
- ].join("\\n");
+ ].join("\n");
 }
 function render(){
  const keys=[...stats.keys()].sort();
