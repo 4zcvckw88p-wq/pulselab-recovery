@@ -21,6 +21,7 @@ input[type=file]{display:none}.secondary{background:#263650;color:#eaf3ff;margin
 canvas{width:100%;height:210px;display:block}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #26334a}th{color:var(--muted);font-weight:600}
 .notice{border-left:3px solid var(--cyan);padding-left:12px;margin-top:12px}
+.diag{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1423;border:1px solid #34435b;border-radius:12px;padding:12px;font-size:12px;line-height:1.6;color:#dce8fb}
 @media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.heading{font-size:36px}}
 </style>
 </head>
@@ -28,7 +29,6 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div class="brand">PULSELAB / PERSONAL HEALTH ANALYTICS</div>
 <div class="heading">Recovery</div>
 <p class="sub">Apple Health 数据本地分析 · 个人趋势面板</p>
-
 <section class="panel">
 <h2>导入 Apple Health 数据</h2>
 <p class="hint">请选择解压后的 <b>export.xml</b>。文件只在当前设备的浏览器中读取和解析，不会上传到服务器。大文件可能需要较长时间，请保持 Safari 页面开启。</p>
@@ -39,7 +39,6 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <div id="status" class="status">等待导入文件。</div>
 <div class="hint" id="fileInfo"></div>
 </section>
-
 <section class="panel">
 <h2>最新日指标</h2>
 <div class="grid">
@@ -54,9 +53,9 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </div>
 <p class="hint notice">指标展示的是 Apple Health 导出记录的汇总，不是 Apple 官方恢复评分。不同指标的采样频率和统计口径不同，不能仅凭单日数值判断健康状况。</p>
 </section>
-
 <section class="panel"><h2>最近 14 个有记录日期 · HRV 趋势</h2><canvas id="chart" width="900" height="240"></canvas><div class="hint" id="chartNote">导入数据后显示趋势。</div></section>
 <section class="panel"><h2>近期每日明细</h2><div style="overflow-x:auto"><table><thead><tr><th>日期</th><th>HRV ms</th><th>静息心率</th><th>呼吸</th><th>血氧</th><th>步数</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="hint">尚未载入数据</td></tr></tbody></table></div></section>
+<section class="panel"><h2>导入诊断信息</h2><p class="hint">仅统计 XML 结构和记录类型，不显示个人健康数值；可把下面的文字发给我。数据仍只在本机浏览器处理。</p><div class="diag" id="diagnostics">等待诊断。</div></section>
 <p class="hint">隐私说明：本页面没有数据上传接口。导入的数据仅用于当前页面内存中的计算；关闭或刷新页面后需要重新导入。</p>
 </main>
 <script>
@@ -65,6 +64,8 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 const $ = id => document.getElementById(id);
 let cancelled = false, busy = false;
 const stats = new Map();
+const typeCounts = new Map();
+const diag = {recordTags:0,recordWithType:0,recordWithStart:0,validDates:0,recognizedRecords:0,otherTags:0};
 const aliases = {
  hrv:"HKQuantityTypeIdentifierHeartRateVariabilitySDNN",
  rhr:"HKQuantityTypeIdentifierRestingHeartRate",
@@ -81,30 +82,52 @@ function attr(tag,name){
  const m=tag.match(re);return m?m[2].replace(/&quot;/g,'"').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>'):null;
 }
 function parseTag(tag){
- if(!/^<Record(?:\s|\/?>)/i.test(tag))return;
+ if(!/^<Record(?:\s|\/?>)/i.test(tag)){if(/^<Record\b/i.test(tag))diag.otherTags++;return}
+ diag.recordTags++;
  const type=attr(tag,"type"), value=num(attr(tag,"value")), start=attr(tag,"start"), end=attr(tag,"end");
+ if(type){diag.recordWithType++;typeCounts.set(type,(typeCounts.get(type)||0)+1)}
+ if(start)diag.recordWithStart++;
  if(!type || !start)return;
  const key=dateKey(start); if(!/^\d{4}-\d\d-\d\d$/.test(key))return;
+ diag.validDates++;
  const d=dayFor(key); d.has=true;
- if(type===aliases.hrv && value!==null)d.hrv.push(value);
- else if(type===aliases.rhr && value!==null)d.rhr.push(value);
- else if(type===aliases.resp && value!==null)d.resp.push(value);
- else if(type===aliases.spo2 && value!==null)d.spo2.push(value*100);
- else if(type===aliases.steps && value!==null)d.steps+=value;
- else if(type===aliases.energy && value!==null)d.energy+=value;
+ let recognized=false;
+ if(type===aliases.hrv && value!==null){d.hrv.push(value);recognized=true}
+ else if(type===aliases.rhr && value!==null){d.rhr.push(value);recognized=true}
+ else if(type===aliases.resp && value!==null){d.resp.push(value);recognized=true}
+ else if(type===aliases.spo2 && value!==null){d.spo2.push(value*100);recognized=true}
+ else if(type===aliases.steps && value!==null){d.steps+=value;recognized=true}
+ else if(type===aliases.energy && value!==null){d.energy+=value;recognized=true}
  else if(type==="HKCategoryTypeIdentifierSleepAnalysis" && end){
-   const v=attr(tag,"value")||"";
-   if(/Asleep|InBed/i.test(v)){
-     const a=Date.parse(start),b=Date.parse(end);
-     if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)d.sleep+=(b-a)/3600000;
-   }
+  const v=attr(tag,"value")||"";
+  if(/Asleep|InBed/i.test(v)){
+   const a=Date.parse(start),b=Date.parse(end);
+   if(Number.isFinite(a)&&Number.isFinite(b)&&b>a){d.sleep+=(b-a)/3600000;recognized=true}
+  }
  }
+ if(recognized)diag.recognizedRecords++;
 }
 function average(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
 function fmt(v,d=1){return v===null||!Number.isFinite(v)?"—":v.toFixed(d)}
+function showDiagnostics(records,loaded){
+ const top=[...typeCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,18);
+ $("diagnostics").textContent=[
+  `文件读取量：${(loaded/1024/1024).toFixed(1)} MB`,
+  `扫描到的 Record 标签：${diag.recordTags}`,
+  `含 type 属性：${diag.recordWithType}`,
+  `含 start 属性：${diag.recordWithStart}`,
+  `日期格式有效：${diag.validDates}`,
+  `匹配到支持指标的记录：${diag.recognizedRecords}`,
+  `解析后有记录的日期：${stats.size}`,
+  `扫描阶段 Record 计数：${records}`,
+  "",
+  "出现次数最多的记录类型（最多 18 种）：",
+  ...(top.length?top.map(([t,n])=>`${n} × ${t}`):["（没有读取到带 type 属性的 Record）"])
+ ].join("\\n");
+}
 function render(){
  const keys=[...stats.keys()].sort();
- if(!keys.length){$("status").textContent="文件已读取，但没有识别到支持的 Apple Health 记录。";return}
+ if(!keys.length){$("status").textContent="文件已读取，但没有识别到支持的 Apple Health 记录。请查看下方诊断信息。";return}
  const last=stats.get(keys[keys.length-1]);
  $("hrv").textContent=fmt(average(last.hrv));$("rhr").textContent=fmt(average(last.rhr),0);
  $("resp").textContent=fmt(average(last.resp));$("spo2").textContent=fmt(average(last.spo2));
@@ -132,7 +155,6 @@ function drawChart(labels,values){
  labels.forEach((s,i)=>{if(i%Math.ceil(labels.length/7)===0||i===labels.length-1)ctx.fillText(s.slice(5),x(i)-17,235)});
 }
 function nextTag(buffer){
- // Locate a complete XML tag, respecting quoted '>' characters and comments/CDATA.
  let start=buffer.indexOf("<");if(start<0)return null;
  if(start>0)return {tag:null,consumed:start};
  if(buffer.startsWith("<!--")){let e=buffer.indexOf("-->");return e<0?null:{tag:null,consumed:e+3}}
@@ -148,32 +170,33 @@ function nextTag(buffer){
 }
 async function importFile(file){
  if(busy)return;busy=true;cancelled=false;$("cancelBtn").disabled=false;
- stats.clear();$("fileInfo").textContent=`文件：${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
+ stats.clear();typeCounts.clear();Object.keys(diag).forEach(k=>diag[k]=0);
+ $("diagnostics").textContent="正在读取并统计诊断信息…";
+ $("fileInfo").textContent=`文件：${file.name} · ${(file.size/1024/1024).toFixed(1)} MB`;
  $("status").textContent="正在读取并解析 XML…";$("bar").style.width="0%";
  try{
   if(!file.stream || !window.TextDecoder)throw new Error("当前 Safari 不支持流式文件读取，请更新 Safari 后重试。");
   const reader=file.stream().getReader(),decoder=new TextDecoder("utf-8");
   let buffer="",loaded=0,lastPaint=0,records=0;
   while(true){
-   if(cancelled){await reader.cancel();$("status").textContent="已取消导入。";return}
+   if(cancelled){await reader.cancel();$("status").textContent="已取消导入。";showDiagnostics(records,loaded);return}
    const {value,done}=await reader.read();
    if(done)break;
    loaded+=value.byteLength;buffer+=decoder.decode(value,{stream:true});
    let item;
    while((item=nextTag(buffer))){
-    if(item.tag) {parseTag(item.tag);if(item.tag.startsWith("<Record"))records++}
+    if(item.tag){parseTag(item.tag);if(/^<Record(?:\s|\/?>)/i.test(item.tag))records++}
     buffer=buffer.slice(item.consumed);
    }
-   // Retain only an unfinished tag; discard ordinary text between tags.
    if(buffer.length>1024*1024 && !buffer.includes("<"))buffer="";
    const now=Date.now();
    if(now-lastPaint>180){$("bar").style.width=Math.min(99,loaded/file.size*100)+"%";$("status").textContent=`已读取 ${(loaded/1024/1024).toFixed(1)} / ${(file.size/1024/1024).toFixed(1)} MB · 已扫描 ${records.toLocaleString("en-US")} 条记录`;lastPaint=now;await new Promise(r=>setTimeout(r,0))}
   }
   buffer+=decoder.decode();
-  let item;while((item=nextTag(buffer))){if(item.tag){parseTag(item.tag);if(item.tag.startsWith("<Record"))records++}buffer=buffer.slice(item.consumed)}
-  $("bar").style.width="100%";render();
-  if(stats.size)$("status").textContent=`解析完成：扫描 ${records.toLocaleString("en-US")} 条 Record，识别 ${stats.size} 个有支持记录的日期。`;
-  else $("status").textContent=`文件已读取（${(loaded/1024/1024).toFixed(1)} MB），但未识别到支持的记录。请把页面显示的结果告诉我，不要上传 XML。`;
+  let item;while((item=nextTag(buffer))){if(item.tag){parseTag(item.tag);if(/^<Record(?:\s|\/?>)/i.test(item.tag))records++}buffer=buffer.slice(item.consumed)}
+  $("bar").style.width="100%";render();showDiagnostics(records,loaded);
+  if(stats.size)$("status").textContent=`解析完成：扫描 ${records.toLocaleString("en-US")} 条 Record，识别 ${diag.recognizedRecords.toLocaleString("en-US")} 条支持记录，覆盖 ${stats.size} 个日期。`;
+  else $("status").textContent=`文件已读取（${(loaded/1024/1024).toFixed(1)} MB），但未识别到支持的记录。请把下方诊断文字发给我，不要上传 XML。`;
  }catch(e){$("status").textContent="导入失败："+(e&&e.message?e.message:String(e))}
  finally{busy=false;$("cancelBtn").disabled=true}
 }
