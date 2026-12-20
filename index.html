@@ -84,7 +84,7 @@ function attr(tag,name){
 function parseTag(tag){
  if(!/^<Record(?:\s|\/?>)/i.test(tag)){if(/^<Record\b/i.test(tag))diag.otherTags++;return}
  diag.recordTags++;
- const type=attr(tag,"type"), value=num(attr(tag,"value")), start=attr(tag,"start"), end=attr(tag,"end");
+ const type=attr(tag,"type"), value=num(attr(tag,"value")), start=attr(tag,"startDate"), end=attr(tag,"endDate");
  if(type){diag.recordWithType++;typeCounts.set(type,(typeCounts.get(type)||0)+1)}
  if(start)diag.recordWithStart++;
  if(!type || !start)return;
